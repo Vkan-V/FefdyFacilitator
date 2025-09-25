@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="5dp">
+
+
+
+    <LinearLayout
+        android:id="@+id/classesLay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+       >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/catamaran"
+            android:id="@+id/studentlistreport"
+            android:text="Akash"
+            android:textColor="@color/white"
+            android:gravity="center"
+            android:padding="5dp"
+            android:background="@drawable/login_corners"
+            android:backgroundTint="@color/dark_green"
+            android:textSize="20sp">
+
+        </TextView>
+
+
+    </LinearLayout>
+
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,19 @@
+{
+  "classes": [
+    {
+      "name": "PreKG",
+      "sections": ["A", "B", "C"],
+      "subjects": ["Drawing", "Rhymes"]
+    },
+    {
+      "name": "LKG",
+      "sections": ["A", "B"],
+      "subjects": ["Tamil", "English", "Maths"]
+    },
+    {
+      "name": "UKG",
+      "sections": ["A", "B", "C", "D"],
+      "subjects": ["Tamil", "English", "Maths", "Science"]
+    }
+  ]
+}

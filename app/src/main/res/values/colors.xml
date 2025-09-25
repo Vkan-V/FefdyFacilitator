@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="skyblue">#87CEEB</color>
+    <color name="toolbar">#0A7C61</color>
+    <color name="login_blue">#2D60AD</color>
+
+
+    <color name="my_primary">#FF5964</color>
+    <color name="my_secondary">#FFE74C</color>
+
+
+    <color name="off_white">#FAFAFA</color>
+    <color name="light_gray">#C3C3C3</color>
+
+    <color name="chat_color_sender">#1E88E5</color>
+    <color name="chat_color_receiver">#7CB342</color>
+    <color name="brown">#9C302A</color>
+
+
+
+    <color name="teacher_color">#AB32B0</color>
+    <color name="student_text_color">#DE545C</color>
+    <color name="otherstudent_text_color">#1A9C6D</color>
+    <color name="student_reply">#6D3ED1</color>
+    <color name="standard_bg">#3A9B8A</color>
+
+
+    <color name="dark_green">#1E7061</color>
+
+    <color name="selected_background">#FFCC80</color>
+    <color name="unselected_background">#FFFFFF</color>
+    <color name="red_wine">#800517</color>
+    <color name="velvet">#7D0552</color>
+    <color name="pink">#F535AA</color>
+
+
+    <color name="greenleave">#21C846</color>
+    <color name="yellowleave">#FFD337</color>
+    <color name="redleave">#FF0000</color>
+
+    <color name="lightgreen">#a8ed62</color>
+    <color name="red_request">#ff0000</color>
+
+
+
+
+
+
+
+    <color name="gray">#CCCCCC</color>
+
+    <color name="color1">#DE545C</color>
+    <color name="color2">#1E88E5</color>
+    <color name="color3">#6D3ED1</color>
+    <color name="color4">#FFCC80</color>
+    <color name="color5">#1E7061</color>
+
+
+    <color name="color6">#FBE2D4</color>
+    <color name="color7">#E1FFDA</color>
+    <color name="color8">#BFFFEC</color>
+    <color name="color9">#F9FFD4</color>
+    <color name="color10">#DFE2FF</color>
+
+    <color name="tab_selected_color">#D3D3D3</color>
+    <color name="tab_pressed_color">#E0E0E0</color>
+    <color name="tab_default_color">#FFFFFF</color>
+
+
+
+
+</resources>

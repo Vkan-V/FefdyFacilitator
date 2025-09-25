@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "511853950368",
+    "project_id": "fefdyteachers-d0413",
+    "storage_bucket": "fefdyteachers-d0413.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511853950368:android:2c44f8e53b5a55e6f020c5",
+        "android_client_info": {
+          "package_name": "com.VKANVSolutionsPrivatedLimited.FefdyTeachers"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEMbX0ttumJ8LTgTbCLM9hkpvR27OrFj4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
