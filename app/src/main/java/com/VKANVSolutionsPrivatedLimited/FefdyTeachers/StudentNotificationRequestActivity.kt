@@ -26,6 +26,11 @@ import com.VKANVSolutionsPrivatedLimited.FefdyTeachers.databinding.ActivityNotif
 import android.Manifest
 import android.os.Build
 import android.provider.Settings
+import android.view.ViewGroup
+import android.widget.ScrollView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import com.VKANVSolutionsPrivatedLimited.FefdyTeachers.Model.FileItem
 import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -135,62 +140,26 @@ class StudentNotificationRequestActivity : BaseActivity(), AlertDialogHelper.Cli
 
 
         binding.attachments.setOnClickListener {
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-
-                Log.e(TAG, "onCreate::::11111")
-                requestPermissions.launch(
-                    arrayOf(
-                        Manifest.permission.READ_MEDIA_IMAGES,
-                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
-                    )
-                )
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-
-                Log.e(TAG, "onCreate::::2222222")
-                requestPermissions.launch(
-                    arrayOf(
-                        Manifest.permission.READ_MEDIA_IMAGES
-                    )
-                )
-            } else {
-
-                Log.e(TAG, "onCreate::::3333333")
-                requestPermissions.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
-            }
+            openFilePicker()
         }
+
+        applyImeInsetsToScrollView(binding.scrollView)
+
+
 
     }
 
-    private val requestPermissions =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-            val allPermissionsGranted = permissions.values.all { it }
-
-            Log.e(TAG, ":::::11111::$allPermissionsGranted")
-            Log.e(TAG, ":::::222222::$permissions")
-
-            if (allPermissionsGranted) {
-                openFilePicker()
-            } else {
-                PermissionAlertDialog()
-            }
+    fun applyImeInsetsToScrollView(scrollView: View) {
+        scrollView.isNestedScrollingEnabled = true
+        if (scrollView is ScrollView || scrollView is NestedScrollView) {
+            (scrollView as? ViewGroup)?.clipToPadding = false
         }
-
-
-
-    private fun PermissionAlertDialog() {
-        val builder: AlertDialog.Builder = AlertDialog.Builder(context)
-        builder
-            .setMessage("Grant Storage Permission Access for Seamless File Sharing!")
-            .setPositiveButton("Continue") { dialog, which ->
-
-                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                val uri = Uri.fromParts("package", packageName, null)
-                intent.data = uri
-                startActivity(intent)
-            }
-        val dialog: AlertDialog = builder.create()
-        dialog.show()
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView) { view, insets ->
+            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, maxOf(imeBottom, navBottom))
+            insets
+        }
     }
 
 
@@ -298,8 +267,15 @@ class StudentNotificationRequestActivity : BaseActivity(), AlertDialogHelper.Cli
 
 
     private fun openFilePicker() {
+        val mimeTypes = arrayOf(
+            "image/jpeg",
+            "image/png",
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
             type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
             addCategory(Intent.CATEGORY_OPENABLE)
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }
@@ -450,22 +426,6 @@ class StudentNotificationRequestActivity : BaseActivity(), AlertDialogHelper.Cli
         dialog.show()
     }
 
-    // Handle Permission Result
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 1001) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                openFilePicker()
-            } else {
-                openFilePicker()
-                // Toast.makeText(this, "Storage permission denied", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
 
 
     private fun studentNotificationRequest(standard: String, section: String, title: String, message: String,  student: List<String> , sendfiles: List<MultipartBody.Part>) {

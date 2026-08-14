@@ -27,7 +27,7 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityLeaveRequestBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applyInsetsToAppBar( binding.appBarLayout)
+        applyInsetsToAppBar(binding.appBarLayout)
 
         viewModel = createViewModel()
 
@@ -75,7 +75,7 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
                 Toast.makeText(this, "Choose Leave type", Toast.LENGTH_SHORT).show()
             } else if (fromDate.isNullOrEmpty()) {
                 Toast.makeText(this, "Choose From date", Toast.LENGTH_SHORT).show()
-            } else if (toDate.isNullOrEmpty()) {
+            } else if (toDate.isNullOrEmpty() && leaveType != "halfday") {
                 Toast.makeText(this, "Choose To date", Toast.LENGTH_SHORT).show()
             } else if (leaveReason.isNullOrEmpty()) {
                 Toast.makeText(this, "Choose reason", Toast.LENGTH_SHORT).show()
@@ -83,7 +83,15 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
 
                 AlertDialogHelper.showAlertDialog(this)
 
-                viewModel.leaveRequest(GetSet.getUserid(), leaveType, fromDate, toDate, leaveReason, "put", GetSet.getAccessToken()).observe(this, Observer { response ->
+                viewModel.leaveRequest(
+                    GetSet.getUserid(),
+                    leaveType,
+                    fromDate,
+                    toDate,
+                    leaveReason,
+                    "put",
+                    GetSet.getAccessToken()
+                ).observe(this, Observer { response ->
                     if (response != null) {
 
                         Log.e("TAG", "onCreate::::::::ActivityRes::$response")
@@ -102,6 +110,12 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
                             AlertDialogHelper.dismissAlertDialog()
                             Toast.makeText(this, "False data", Toast.LENGTH_SHORT).show()
                         } else {
+
+                            binding.fromtext.text = ""
+                            binding.totext.text = ""
+                            binding.leaverreason.setText("")
+                            binding.leavetypespinner.setSelection(0)
+                            binding.leaverreason.clearFocus()
 
                             Toast.makeText(this, response.message, Toast.LENGTH_LONG).show()
 
@@ -143,12 +157,20 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
     private fun getdataApiCall() {
 
 
-        Log.e(TAG, "getdataApiCall::::::::inn" )
+        Log.e(TAG, "getdataApiCall::::::::inn")
 
-        if (!GetSet.getUserid().isNullOrEmpty() && !GetSet.getAccessToken().isNullOrEmpty()){
+        if (!GetSet.getUserid().isNullOrEmpty() && !GetSet.getAccessToken().isNullOrEmpty()) {
 
 
-            viewModel.leaveRequest(GetSet.getUserid(), "", "", "", "", "get", GetSet.getAccessToken())
+            viewModel.leaveRequest(
+                GetSet.getUserid(),
+                "",
+                "",
+                "",
+                "",
+                "get",
+                GetSet.getAccessToken()
+            )
                 .observe(this, Observer { response ->
                     if (response != null) {
 
@@ -190,12 +212,11 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
                 })
 
 
+        } else {
 
-        } else{
-
-            Toast.makeText(this, "Missing required data. Please try again.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Missing required data. Please try again.", Toast.LENGTH_SHORT)
+                .show()
         }
-
 
 
     }
@@ -258,7 +279,13 @@ class LeaveRequestActivity : BaseActivity(), AlertDialogHelper.ClickListener {
             ) {
                 if (position != 0) {
                     val selectedItem = parent!!.getItemAtPosition(position) as String
-                    // Implement your logic here
+                    Log.e(TAG, "onItemSelected::::selectedItem:::::: $selectedItem")
+                    if (selectedItem == "Half Day") {
+                        binding.tolay.visibility = View.GONE
+                    } else {
+                        binding.tolay.visibility = View.VISIBLE
+                    }
+
                 }
             }
 

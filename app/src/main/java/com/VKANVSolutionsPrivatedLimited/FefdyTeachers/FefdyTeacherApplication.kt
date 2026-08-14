@@ -58,9 +58,21 @@ class FefdyTeacherApplication : Application(), LifecycleEventObserver {
         const val prefixurl = "https://fefdygo.com/public/"
         const val videoprefixurl = "https://fefdygames.com/erpvideos/"*/
 
+
+        // Image Prefix URl
+        // Live Url
+        const val prefixurl = "https://file.fefdygo.com/"
+
+        // Dev Url
+//        const val prefixurl = "https://staging-files.fefdygo.com/"
+
              //Dev Url
-             const val prefixurl = "https://fefdygo.com/public/"
-             const val videoprefixurl = "https://fefdygames.com/erpvideos/"
+//             const val prefixurl = "https://fefdygo.com/public/"
+//             const val videoprefixurl = "https://fefdygames.com/erpvideos/"
+
+
+
+
 
         fun hideKeyboardFromLayout(layout: View) {
             val inputMethodManager =

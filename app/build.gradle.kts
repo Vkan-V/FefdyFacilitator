@@ -8,12 +8,16 @@ android {
     namespace = "com.VKANVSolutionsPrivatedLimited.FefdyTeachers"
     compileSdk = 35
 
+//    storePassword 'Fefdy123'
+//    keyAlias 'key0'
+//    keyPassword 'Fefdy123'
+
     defaultConfig {
         applicationId = "com.VKANVSolutionsPrivatedLimited.FefdyTeachers"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "1.0"
+        versionCode = 24
+        versionName = "24.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -76,8 +80,13 @@ dependencies {
     //For Url downloading
     implementation ("com.squareup.okhttp3:okhttp:5.0.0-alpha.2")
 
+    // okhttp3 library
+    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.11")
+
     //coil kotlin image fetching library
     implementation("io.coil-kt:coil-compose:2.6.0")
+
+    implementation("androidx.activity:activity-ktx:1.7.0") // or newer; 1.7.0 is the minimum that fixes this
 
     implementation ("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
     implementation ("androidx.lifecycle:lifecycle-livedata-ktx:2.8.4")

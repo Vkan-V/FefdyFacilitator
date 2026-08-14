@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -23,7 +24,9 @@ import android.view.MotionEvent
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import coil.load
 import coil.transform.CircleCropTransformation
@@ -171,9 +174,7 @@ class ProfileActivity : BaseActivity(), AlertDialogHelper.ClickListener {
 
         activityProfileBinding.profileImage.setOnClickListener {
             FefdyTeacherApplication.preventMultiClick(activityProfileBinding.profileImage)
-                getMediaPermission()
-
-
+            showBottomSheetForGallery()   // no permission needed just to show options
         }
 
         SetButtonTouchAnimation(activityProfileBinding.logoutImage)
@@ -250,6 +251,11 @@ class ProfileActivity : BaseActivity(), AlertDialogHelper.ClickListener {
 
     }
 
+    private val requestCameraPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) captureFromCamera() else showPermissionAlertDialog()
+    }
 
     private  fun accounDeletionApi(userid :String , token :String){
 
@@ -340,7 +346,6 @@ class ProfileActivity : BaseActivity(), AlertDialogHelper.ClickListener {
 
 
     private fun ProfileApi(userid: String, accesstoken: String) {
-
         Log.e(TAG, "ProfileApi:::::INNN" )
         CoroutineScope(Dispatchers.Main).launch {
             val result = apiRepository.profile(userid, accesstoken)
@@ -457,33 +462,115 @@ class ProfileActivity : BaseActivity(), AlertDialogHelper.ClickListener {
     }
 
 
-    private val requestPermissions =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-            Log.e(TAG, ":::::::::permisiions initial$permissions")
-            if (permissions.all { it.value }) {
-                Log.e(TAG, ":::::ifpermissions::::::$permissions")
-                // All permissions are granted, proceed with your logic
-                showBottomSheetForGallery()
-            } else {
-                Log.e(TAG, ":::::::else permisions::::::::::$permissions")
-                showPermissionAlertDialog()
-            }
-        }
+//    private val requestPermissions =
+//        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+//            Log.e(TAG, ":::::::::permisiions initial$permissions")
+//            if (permissions.all { it.value }) {
+//                Log.e(TAG, ":::::ifpermissions::::::$permissions")
+//                // All permissions are granted, proceed with your logic
+//                showBottomSheetForGallery()
+//            } else {
+//                Log.e(TAG, ":::::::else permisions::::::::::$permissions")
+//                showPermissionAlertDialog()
+//            }
+//        }
 
 
-    private fun getMediaPermission() {
-        val permissionArray = when {
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> {
-                Log.e(TAG, "getMediaPermission:::11" )
-                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
-            }
-            else -> {
-                Log.e(TAG, "getMediaPermission:::22" )
-                arrayOf(Manifest.permission.CAMERA)
-            }
-        }
-        requestPermissions.launch(permissionArray)
+    // keep your existing pickMedia launcher (the happy path)
+    private val pickMedia = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) handlePickedImage(uri) else Log.e(TAG, "No image selected")
     }
+
+    // NEW: fallback for devices without the system photo picker
+    private val getContentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let { handlePickedImage(it) }
+        }
+    }
+
+    // NEW: pick whichever this device can actually handle
+    private fun openImagePicker() {
+        // same action the PickVisualMedia contract uses (== MediaStore.ACTION_PICK_IMAGES)
+        val pickImages = Intent("android.provider.action.PICK_IMAGES").apply { type = "image/*" }
+
+        if (pickImages.resolveActivity(packageManager) != null) {
+            // picker really exists here — safe to use the contract
+            try {
+                pickMedia.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+                return
+            } catch (e: ActivityNotFoundException) {
+                Log.e(TAG, "Photo picker launch failed, falling back: ${e.message}")
+            }
+        }
+
+        // no photo picker — fall back to the classic document picker
+        val getContent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        if (getContent.resolveActivity(packageManager) != null) {
+            getContentLauncher.launch(getContent)
+        } else {
+            Toast.makeText(this, "No app available to pick an image", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun handlePickedImage(uri: Uri) {
+        try {
+            val tempFile = File(cacheDir, "picked_image.jpg")
+            contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(tempFile).use { output -> input.copyTo(output) }
+            } ?: run {
+                Toast.makeText(this, "Couldn't read the selected image", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val bitmap = BitmapFactory.decodeFile(tempFile.absolutePath)
+            val rotatedBitmap = rotateBitmapFromExif(tempFile.absolutePath, bitmap)
+            val compressedBitmap = compressImage(rotatedBitmap)
+            val compressedFile = File(cacheDir, "compressed_image.jpg")
+            saveBitmapToFile(compressedBitmap, compressedFile)
+
+            val requestFile = RequestBody.create("image/*".toMediaTypeOrNull(), compressedFile)
+            val imagePart = MultipartBody.Part.createFormData(
+                "profileimage", compressedFile.name, requestFile
+            )
+
+            EditProfile(
+                UserIdRequestBody, phnumberRequestBody, addressRequestBody,
+                imagePart, accesstokenRequestBody
+            )
+
+            activityProfileBinding.profileImage.load(uri) {
+                crossfade(true)
+                transformations(CircleCropTransformation())
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "handlePickedImage error: ${e.message}")
+            Toast.makeText(this, "Something went wrong with the image", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+
+//    private fun getMediaPermission() {
+//        val permissionArray = when {
+//            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> {
+//                Log.e(TAG, "getMediaPermission:::11" )
+//                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+//            }
+//            else -> {
+//                Log.e(TAG, "getMediaPermission:::22" )
+//                arrayOf(Manifest.permission.CAMERA)
+//            }
+//        }
+//        requestPermissions.launch(permissionArray)
+//    }
 
 /*
     private fun getMediaPermission() {
@@ -546,15 +633,22 @@ class ProfileActivity : BaseActivity(), AlertDialogHelper.ClickListener {
         val btnGallery =
             bottomSheetView.findViewById<LinearLayout>(com.VKANVSolutionsPrivatedLimited.FefdyTeachers.R.id.GalleryLay)
 
+        // in showBottomSheetForGallery(), for the camera button:
         btnCamera.setOnClickListener {
-            captureFromCamera()
             dialog.dismiss()
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+                captureFromCamera()
+            } else {
+                requestCameraPermission.launch(Manifest.permission.CAMERA)
+            }
         }
 
         btnGallery.setOnClickListener {
-            startGalleryIntent()
             dialog.dismiss()
+            openImagePicker()
         }
+
         dialog.show()
     }
 
