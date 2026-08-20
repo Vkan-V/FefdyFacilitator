@@ -341,7 +341,20 @@ interface ApiInterface {
 
 
 
+    @FormUrlEncoded
+    @POST("notification/historyList")
+    suspend fun notificationHistoryList(
+        @Field("token") token: String,
+        @Field("month_id") monthId: Int
+    ): NotificationHistoryResponse
 
+    @FormUrlEncoded
+    @POST("notification/getStudentList")
+    suspend fun getStudentList(
+        @Field("token") token: String,
+        @Field("notification_id") notificationId: Int,
+        @Field("type") type: String = "student"
+    ): StudentListResponse
 
 
 

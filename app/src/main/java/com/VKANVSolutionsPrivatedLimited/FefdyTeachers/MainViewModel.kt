@@ -373,6 +373,31 @@ class MainViewModel(application: Application, private val repository: DataReposi
 
 
 
+    fun notificationHistoryList(token: String, monthId: Int): LiveData<NotificationHistoryResponse> {
+        val data = MutableLiveData<NotificationHistoryResponse>()
+        viewModelScope.launch {
+            val response = repository.notificationHistoryList(token, monthId)
+            data.postValue(response!!)
+        }
+        return data
+    }
+
+    fun getStudentList(
+        token: String,
+        notificationId: Int,
+        type: String = "student"
+    ): LiveData<StudentListResponse> {
+        val data = MutableLiveData<StudentListResponse>()
+        viewModelScope.launch {
+            val response = repository.getStudentList(token, notificationId, type)
+            data.postValue(response!!)
+        }
+        return data
+    }
+
+
+
+
 
 
 

@@ -365,4 +365,32 @@ class DataRepository {
         }
     }
 
+
+    suspend fun notificationHistoryList(token: String, monthId: Int): NotificationHistoryResponse? {
+        return try {
+            apiService.notificationHistoryList(token, monthId)
+        } catch (e: Exception) {
+            Log.e("TAG", "API Error: ${e.localizedMessage}")
+            null
+        }
+    }
+
+    suspend fun getStudentList(
+        token: String,
+        notificationId: Int,
+        type: String = "student"
+    ): StudentListResponse? {
+        return try {
+            apiService.getStudentList(token, notificationId, type)
+        } catch (e: Exception) {
+            Log.e("TAG", "API Error: ${e.localizedMessage}")
+            null
+        }
+    }
+
+
+
+
+
+
 }

@@ -13,20 +13,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
-        tools:node="remove" />
-
-    <!-- Scope these to old devices (or remove entirely) -->
+        tools:node="remove" /> <!-- Scope these to old devices (or remove entirely) -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
-
-    <!--
- To handle the reselection within the app on devices running Android 14
-        or higher if your app targets Android 14 (API level 34) or higher.
-    -->
 
     <application
         android:name=".FefdyTeacherApplication"
@@ -41,9 +34,17 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
-            android:name=".AttendenceReportActivity"
+            android:name=".NotificationDetailActivity"
             android:theme="@style/AppTheme"
             android:exported="false" />
+        <activity
+            android:name=".NotificationHistoryActivity"
+            android:theme="@style/AppTheme"
+            android:exported="false" />
+        <activity
+            android:name=".AttendenceReportActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
         <activity
             android:name=".AttendenceActivity"
             android:exported="false"
@@ -54,11 +55,11 @@
             android:theme="@style/AppTheme" />
         <activity
             android:name=".StudentChatActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize|stateHidden"
-            android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
-            android:theme="@style/AppTheme" />
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/AppTheme"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".StudentsChatsListActivity"
             android:exported="false"

@@ -120,7 +120,8 @@ class MainActivity : BaseActivity(), AlertDialogHelper.ClickListener {
             }*/
 
         activityMainBinding.studentnotification.setOnClickListener {
-            val intent = Intent(this@MainActivity, StudentNotificationRequestActivity::class.java)
+//            val intent = Intent(this@MainActivity, StudentNotificationRequestActivity::class.java)
+            val intent = Intent(this@MainActivity, NotificationHistoryActivity::class.java)
             intent.putParcelableArrayListExtra("classteacherlist", ArrayList(classTeacherList))
             startActivity(intent)
         }
